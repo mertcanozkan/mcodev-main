@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_URL ?? "https://mcodev.com"),
+  metadataBase: new URL(process.env.APP_URL ?? "https://mcodev.co.uk"),
   title: {
     default: "MCODev — Premium Frontend Developer",
     template: "%s | MCODev",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_GB",
-    url: "https://mcodev.com",
+    url: "https://mcodev.co.uk",
     siteName: "MCODev",
     title: "MCODev — Premium Frontend Developer",
     description:

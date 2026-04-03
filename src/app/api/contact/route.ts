@@ -32,10 +32,11 @@ export async function POST(req: NextRequest) {
       data: { name, email, subject, message },
     });
 
-    // Send email notification — non-blocking, failure doesn't affect the response
-    sendContactEmail({ name, email, subject, message }).catch((err) => {
+    try {
+      await sendContactEmail({ name, email, subject, message });
+    } catch (err) {
       console.error("[contact] Email error:", err);
-    });
+    }
 
     return apiSuccess({ id: enquiry.id }, 201);
   } catch (error) {

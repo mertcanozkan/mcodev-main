@@ -227,6 +227,7 @@ export default function ChatWidget() {
             placeholder="Type your message…"
             rows={1}
             aria-label="Chat message input"
+            suppressHydrationWarning
             className={cn(
               "flex-1 resize-none rounded-[14px] border-[1.5px] border-slate-200 bg-slate-50",
               "px-4 py-[11px] text-[0.88rem] text-slate-800 placeholder:text-slate-400",

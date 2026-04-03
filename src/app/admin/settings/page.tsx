@@ -9,7 +9,7 @@ import { FiSave } from "react-icons/fi";
 const SETTING_FIELDS = [
   { key: "site_title",        label: "Site Title",          placeholder: "MCODev" },
   { key: "site_tagline",      label: "Site Tagline",        placeholder: "Premium Frontend Developer" },
-  { key: "contact_email",     label: "Contact Email",       placeholder: "hello@mcodev.com" },
+  { key: "contact_email",     label: "Contact Email",       placeholder: "hello@mcodev.co.uk" },
   { key: "twitter_handle",    label: "Twitter Handle",      placeholder: "@mcodev" },
   { key: "github_url",        label: "GitHub URL",          placeholder: "https://github.com/mcodev" },
   { key: "linkedin_url",      label: "LinkedIn URL",        placeholder: "https://linkedin.com/in/mcodev" },

@@ -41,12 +41,25 @@ export default function AdminProjectsPage() {
     defaultValues: EMPTY,
   });
 
+  const parseArr = (v: unknown): string[] => {
+    if (Array.isArray(v)) return v as string[];
+    if (typeof v === "string") try { return JSON.parse(v); } catch { return []; }
+    return [];
+  };
+
   const load = async () => {
     setLoading(true);
     try {
       const res  = await fetch("/api/admin/projects");
       const json = await res.json();
-      if (res.ok) setProjects(json.data?.items ?? []);
+      if (res.ok) {
+        const items = (json.data?.items ?? []).map((p: Project) => ({
+          ...p,
+          techStack: parseArr(p.techStack),
+          features:  parseArr(p.features),
+        }));
+        setProjects(items);
+      }
     } catch { toast.error("Failed to load projects."); }
     finally   { setLoading(false); }
   };
@@ -66,8 +79,8 @@ export default function AdminProjectsPage() {
       slug:        p.slug,
       overview:    p.overview,
       description: p.description,
-      techStack:   p.techStack,
-      features:    p.features,
+      techStack:   p.techStack.join(", ") as unknown as string[],
+      features:    p.features.join(", ")  as unknown as string[],
       challenges:  p.challenges ?? "",
       solution:    p.solution   ?? "",
       results:     p.results    ?? "",
@@ -88,16 +101,7 @@ export default function AdminProjectsPage() {
   const onSubmit = async (data: ProjectInput) => {
     setSaving(true);
     try {
-      // Arrays come as comma-separated strings from the inputs
-      const payload = {
-        ...data,
-        techStack: typeof data.techStack === "string"
-          ? (data.techStack as string).split(",").map((s) => s.trim()).filter(Boolean)
-          : data.techStack,
-        features: typeof data.features === "string"
-          ? (data.features as string).split(",").map((s) => s.trim()).filter(Boolean)
-          : data.features,
-      };
+      const payload = { ...data };
 
       const url    = editing ? `/api/admin/projects?id=${editing.id}` : "/api/admin/projects";
       const method = editing ? "PUT" : "POST";
@@ -259,19 +263,27 @@ export default function AdminProjectsPage() {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <Input
-              {...register("techStack")}
+              {...register("techStack", {
+                setValueAs: (v: unknown) =>
+                  typeof v === "string"
+                    ? v.split(",").map((s) => s.trim()).filter(Boolean)
+                    : Array.isArray(v) ? v : [],
+              })}
               label="Tech Stack (comma-separated)"
               placeholder="Next.js, TypeScript, Tailwind"
               required
               error={errors.techStack?.message}
-              defaultValue={editing ? editing.techStack.join(", ") : ""}
             />
             <Input
-              {...register("features")}
+              {...register("features", {
+                setValueAs: (v: unknown) =>
+                  typeof v === "string"
+                    ? v.split(",").map((s) => s.trim()).filter(Boolean)
+                    : Array.isArray(v) ? v : [],
+              })}
               label="Features (comma-separated)"
               placeholder="Auth, Payments, Dashboard"
               error={errors.features?.message}
-              defaultValue={editing ? editing.features.join(", ") : ""}
             />
           </div>
 

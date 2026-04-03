@@ -41,10 +41,11 @@ export async function POST(req: Request) {
       },
     });
 
-    // Send email notification — non-blocking, failure doesn't affect the response
-    sendHireEmail({ name, email, company, projectType, budget, timeline, description }).catch((err) => {
+    try {
+      await sendHireEmail({ name, email, company, projectType, budget, timeline, description });
+    } catch (err) {
       console.error("[hire] Email error:", err);
-    });
+    }
 
     return apiSuccess({ message: "Enquiry submitted successfully." }, 201);
   } catch (err) {

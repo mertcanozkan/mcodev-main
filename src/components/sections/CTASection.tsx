@@ -30,10 +30,10 @@ export default function CTASection() {
                   <FiArrowRight className="w-4 h-4 ml-2" aria-hidden="true" />
                 </Button>
               </Link>
-              <a href="mailto:hello@mcodev.com">
+              <a href="mailto:hello@mcodev.co.uk">
                 <Button variant="secondary" size="lg">
                   <FiMail className="w-4 h-4 mr-2" aria-hidden="true" />
-                  hello@mcodev.com
+                  hello@mcodev.co.uk
                 </Button>
               </a>
             </div>

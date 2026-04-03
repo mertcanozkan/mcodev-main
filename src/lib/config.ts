@@ -57,6 +57,6 @@ export const config = {
     port: parseInt(optional("SMTP_PORT", "587"), 10),
     user: optional("SMTP_USER"),
     pass: optional("SMTP_PASS"),
-    from: optional("SMTP_FROM", "noreply@mcodev.com"),
+    from: optional("SMTP_FROM", "noreply@mcodev.co.uk"),
   },
 } as const;

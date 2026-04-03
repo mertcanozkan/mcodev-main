@@ -128,11 +128,11 @@ export default function Footer() {
               Get in Touch
             </h3>
             <a
-              href="mailto:hello@mcodev.com"
+              href="mailto:hello@mcodev.co.uk"
               className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-brand-400 transition-colors duration-200 mb-5"
             >
               <FiMail className="w-4 h-4 text-brand-400" aria-hidden="true" />
-              hello@mcodev.com
+              hello@mcodev.co.uk
             </a>
 
             {/* Newsletter */}

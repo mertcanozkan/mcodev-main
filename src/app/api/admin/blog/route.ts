@@ -32,18 +32,31 @@ export async function POST(req: NextRequest) {
   try { body = await req.json(); } catch { return apiError("Invalid request body."); }
   const parsed = blogPostSchema.safeParse(body);
   if (!parsed.success) return apiError(parsed.error.issues[0]?.message ?? "Validation failed.", 422);
+  const d = parsed.data;
   try {
     const post = await prisma.blogPost.create({
       data: {
-        ...parsed.data,
-        readTimeMinutes: estimateReadTime(parsed.data.content),
+        title:           d.title,
+        slug:            d.slug,
+        excerpt:         d.excerpt,
+        content:         d.content,
+        status:          d.status,
+        featured:        d.featured,
+        tags:            d.tags,
+        categoryId:      d.categoryId ?? null,
+        coverImageUrl:   d.coverImageUrl  || null,
+        seoTitle:        d.seoTitle        || null,
+        seoDescription:  d.seoDescription  || null,
+        readTimeMinutes: estimateReadTime(d.content),
       },
     });
     return apiSuccess(post, 201);
   } catch (error: unknown) {
-    if ((error as { code?: string })?.code === "P2002") return apiError("A post with this slug already exists.", 409);
-    console.error("[admin/blog] POST error:", error);
-    return apiError("Failed to create post.", 500);
+    const e = error as { code?: string; message?: string };
+    if (e?.code === "P2002") return apiError("A post with this slug already exists.", 409);
+    if (e?.code === "P2003") return apiError("Selected category does not exist.", 422);
+    console.error("[admin/blog] POST error:", e?.message ?? error);
+    return apiError(`Failed to create post: ${e?.message ?? "unknown error"}`, 500);
   }
 }
 
@@ -55,18 +68,33 @@ export async function PUT(req: NextRequest) {
   try { body = await req.json(); } catch { return apiError("Invalid request body."); }
   const parsed = blogPostSchema.partial().safeParse(body);
   if (!parsed.success) return apiError(parsed.error.issues[0]?.message ?? "Validation failed.", 422);
+  const d = parsed.data;
   try {
     const post = await prisma.blogPost.update({
       where: { id },
-      data:  {
-        ...parsed.data,
-        ...(parsed.data.content && { readTimeMinutes: estimateReadTime(parsed.data.content) }),
+      data: {
+        ...(d.title          !== undefined && { title:          d.title }),
+        ...(d.slug           !== undefined && { slug:           d.slug }),
+        ...(d.excerpt        !== undefined && { excerpt:        d.excerpt }),
+        ...(d.status         !== undefined && { status:         d.status }),
+        ...(d.featured       !== undefined && { featured:       d.featured }),
+        ...(d.tags           !== undefined && { tags:           d.tags }),
+        ...(d.categoryId     !== undefined && { categoryId:     d.categoryId ?? null }),
+        ...(d.coverImageUrl  !== undefined && { coverImageUrl:  d.coverImageUrl  || null }),
+        ...(d.seoTitle       !== undefined && { seoTitle:       d.seoTitle       || null }),
+        ...(d.seoDescription !== undefined && { seoDescription: d.seoDescription || null }),
+        ...(d.content        !== undefined && {
+          content:         d.content,
+          readTimeMinutes: estimateReadTime(d.content),
+        }),
       },
     });
     return apiSuccess(post);
   } catch (error) {
-    console.error("[admin/blog] PUT error:", error);
-    return apiError("Failed to update post.", 500);
+    const e = error as { code?: string; message?: string };
+    if (e?.code === "P2002") return apiError("A post with this slug already exists.", 409);
+    console.error("[admin/blog] PUT error:", e?.message ?? error);
+    return apiError(`Failed to update post: ${e?.message ?? "unknown error"}`, 500);
   }
 }
 

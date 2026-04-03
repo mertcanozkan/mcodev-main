@@ -1,109 +1,77 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { Metadata } from "next";
 import Badge from "@/components/ui/Badge";
-import SectionHeading from "@/components/ui/SectionHeading";
 import { FiSearch, FiExternalLink, FiGithub } from "react-icons/fi";
 import { images } from "@/lib/images";
 
-const ALL_PROJECTS = [
-  {
-    slug: "ecommerce-platform",
-    title: "E-Commerce Platform",
-    overview: "Full-featured online store with Stripe payments, custom CMS, and advanced filtering.",
-    tech: ["Next.js", "TypeScript", "Stripe", "MySQL", "Prisma"],
-    thumbnail: images.projects.ecommerce,
-    category: "E-Commerce",
-    type: "Full Stack",
-    featured: true,
-    liveUrl: "#",
-    repoUrl: "#",
-  },
-  {
-    slug: "saas-dashboard",
-    title: "SaaS Analytics Dashboard",
-    overview: "Real-time analytics with interactive charts, multi-tenant support, and export capabilities.",
-    tech: ["React", "Recharts", "Node.js", "PostgreSQL"],
-    thumbnail: images.projects.dashboard,
-    category: "SaaS",
-    type: "Full Stack",
-    featured: true,
-    liveUrl: "#",
-    repoUrl: "#",
-  },
-  {
-    slug: "marketing-landing",
-    title: "Marketing Landing Page",
-    overview: "High-conversion landing page with A/B testing and CRM integration.",
-    tech: ["Next.js", "Tailwind CSS", "Framer Motion"],
-    thumbnail: images.projects.landing,
-    category: "Marketing",
-    type: "Frontend",
-    featured: false,
-    liveUrl: "#",
-    repoUrl: null,
-  },
-  {
-    slug: "mobile-app",
-    title: "Mobile Banking App",
-    overview: "React Native mobile application with biometric authentication and real-time notifications.",
-    tech: ["React Native", "TypeScript", "Firebase"],
-    thumbnail: images.projects.mobile,
-    category: "Mobile",
-    type: "Mobile",
-    featured: false,
-    liveUrl: "#",
-    repoUrl: null,
-  },
-  {
-    slug: "saas-platform",
-    title: "Project Management SaaS",
-    overview: "Team collaboration platform with kanban boards, file sharing, and time tracking.",
-    tech: ["Next.js", "tRPC", "Prisma", "MySQL"],
-    thumbnail: images.projects.saas,
-    category: "SaaS",
-    type: "Full Stack",
-    featured: true,
-    liveUrl: "#",
-    repoUrl: "#",
-  },
-  {
-    slug: "portfolio-redesign",
-    title: "Portfolio Redesign",
-    overview: "Complete redesign of a design studio's website with CMS integration.",
-    tech: ["Next.js", "Sanity CMS", "Framer Motion"],
-    thumbnail: images.projects.placeholder,
-    category: "Portfolio",
-    type: "Frontend",
-    featured: false,
-    liveUrl: "#",
-    repoUrl: null,
-  },
-];
+interface Project {
+  id: number;
+  slug: string;
+  title: string;
+  overview: string;
+  techStack: string[];
+  thumbnailUrl: string | null;
+  images: { url: string }[];
+  category: string;
+  type: string;
+  featured: boolean;
+  liveDemoUrl: string | null;
+  repoUrl: string | null;
+}
 
-const CATEGORIES = ["All", "E-Commerce", "SaaS", "Marketing", "Mobile", "Portfolio"];
-const TYPES      = ["All", "Frontend", "Full Stack", "Mobile"];
+const TYPES = ["All", "Frontend", "Full Stack", "Backend", "Mobile"];
 
 export default function PortfolioPage() {
-  const [search,   setSearch]   = useState("");
-  const [category, setCategory] = useState("All");
-  const [type,     setType]     = useState("All");
+  const [projects,  setProjects]  = useState<Project[]>([]);
+  const [loading,   setLoading]   = useState(true);
+  const [search,    setSearch]    = useState("");
+  const [category,  setCategory]  = useState("All");
+  const [type,      setType]      = useState("All");
+
+  const parseArr = (v: unknown): string[] => {
+    if (Array.isArray(v)) return v as string[];
+    if (typeof v === "string") try { return JSON.parse(v); } catch { return []; }
+    return [];
+  };
+
+  useEffect(() => {
+    fetch("/api/projects?pageSize=50")
+      .then((r) => r.json())
+      .then((json) => {
+        const items = (json.data?.items ?? []).map((p: Project) => ({
+          ...p,
+          techStack: parseArr(p.techStack),
+          features:  parseArr(p.features),
+        }));
+        setProjects(items);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(projects.map((p) => p.category))).filter(Boolean);
+    return ["All", ...unique];
+  }, [projects]);
 
   const filtered = useMemo(() => {
-    return ALL_PROJECTS.filter((p) => {
+    return projects.filter((p) => {
       const matchesSearch =
         !search ||
         p.title.toLowerCase().includes(search.toLowerCase()) ||
         p.overview.toLowerCase().includes(search.toLowerCase()) ||
-        p.tech.some((t) => t.toLowerCase().includes(search.toLowerCase()));
+        p.techStack.some((t) => t.toLowerCase().includes(search.toLowerCase()));
       const matchesCategory = category === "All" || p.category === category;
       const matchesType     = type === "All" || p.type === type;
       return matchesSearch && matchesCategory && matchesType;
     });
-  }, [search, category, type]);
+  }, [projects, search, category, type]);
+
+  const thumbnail = (p: Project) =>
+    p.thumbnailUrl || p.images[0]?.url || images.projects.placeholder;
 
   return (
     <>
@@ -144,7 +112,7 @@ export default function PortfolioPage() {
 
             {/* Category filter */}
             <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-              {CATEGORIES.map((c) => (
+              {categories.map((c) => (
                 <button
                   key={c}
                   onClick={() => setCategory(c)}
@@ -184,7 +152,11 @@ export default function PortfolioPage() {
       {/* Grid */}
       <section aria-label="Project listing" className="section-padding">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {filtered.length === 0 ? (
+          {loading ? (
+            <div className="flex justify-center py-24">
+              <span className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
               <span aria-hidden="true" className="text-5xl mb-4">🔍</span>
               <h2 className="text-xl font-semibold text-text-primary mb-2">No projects found</h2>
@@ -193,7 +165,7 @@ export default function PortfolioPage() {
           ) : (
             <>
               <p className="text-sm text-text-muted mb-8" aria-live="polite">
-                Showing {filtered.length} of {ALL_PROJECTS.length} projects
+                Showing {filtered.length} of {projects.length} projects
               </p>
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((project) => (
@@ -203,7 +175,7 @@ export default function PortfolioPage() {
                   >
                     <div className="relative aspect-video overflow-hidden bg-surface-600">
                       <Image
-                        src={project.thumbnail}
+                        src={thumbnail(project)}
                         alt={`${project.title} preview`}
                         fill
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -211,9 +183,11 @@ export default function PortfolioPage() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-surface-900/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                       <div className="absolute inset-0 flex items-end justify-between p-4 opacity-0 group-hover:opacity-100 transition-all duration-300">
-                        {project.liveUrl && (
+                        {project.liveDemoUrl && (
                           <a
-                            href={project.liveUrl}
+                            href={project.liveDemoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             aria-label={`Live demo of ${project.title}`}
                             className="flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20 transition-colors"
                           >
@@ -224,6 +198,8 @@ export default function PortfolioPage() {
                         {project.repoUrl && (
                           <a
                             href={project.repoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             aria-label={`Repository for ${project.title}`}
                             className="flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20 transition-colors"
                           >
@@ -255,7 +231,7 @@ export default function PortfolioPage() {
                         {project.overview}
                       </p>
                       <div className="flex flex-wrap gap-1.5">
-                        {project.tech.map((t) => (
+                        {project.techStack.map((t) => (
                           <span
                             key={t}
                             className="rounded-md border border-surface-400/40 bg-surface-600/50 px-2 py-0.5 text-xs text-text-muted"

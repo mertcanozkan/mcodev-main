@@ -63,7 +63,7 @@ export default function AdminLoginPage() {
             {...register("email")}
             type="email"
             label="Email Address"
-            placeholder="admin@mcodev.com"
+            placeholder="admin@mcodev.co.uk"
             required
             error={errors.email?.message}
             autoComplete="email"

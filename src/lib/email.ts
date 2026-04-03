@@ -11,7 +11,7 @@ const transporter = nodemailer.createTransport({
 });
 
 const FROM = `"MCODev" <${process.env.SMTP_FROM ?? process.env.SMTP_USER}>`;
-const TO   = process.env.SMTP_FROM ?? process.env.SMTP_USER ?? "";
+const TO   = process.env.SMTP_TO ?? "hello@mcodev.co.uk";
 
 export interface ContactEmailData {
   name:    string;

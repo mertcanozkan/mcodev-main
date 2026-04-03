@@ -125,7 +125,7 @@ export default function AdminBlogPage() {
       content:        "",
       coverImageUrl:  p.coverImageUrl  ?? "",
       categoryId:     p.category?.id   ?? null,
-      tags:           p.tags           ?? [],
+      tags:           (p.tags ?? []).join(", ") as unknown as string[],
       status:         p.status,
       featured:       p.featured,
       seoTitle:       p.seoTitle       ?? "",
@@ -157,9 +157,6 @@ export default function AdminBlogPage() {
     try {
       const payload = {
         ...data,
-        tags: typeof data.tags === "string"
-          ? (data.tags as string).split(",").map((s) => s.trim()).filter(Boolean)
-          : data.tags,
         categoryId: data.categoryId ? Number(data.categoryId) : null,
       };
 
@@ -317,11 +314,15 @@ export default function AdminBlogPage() {
           </div>
 
           <Input
-            {...register("tags")}
+            {...register("tags", {
+              setValueAs: (v: unknown) =>
+                typeof v === "string"
+                  ? v.split(",").map((s) => s.trim()).filter(Boolean)
+                  : Array.isArray(v) ? v : [],
+            })}
             label="Tags (comma-separated)"
             placeholder="React, Next.js, TypeScript"
             error={errors.tags?.message}
-            defaultValue={editing ? (editing.tags ?? []).join(", ") : ""}
           />
 
           <div className="grid sm:grid-cols-2 gap-4">

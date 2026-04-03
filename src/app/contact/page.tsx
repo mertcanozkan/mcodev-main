@@ -25,8 +25,8 @@ const CONTACT_DETAILS = [
   {
     icon: FiMail,
     label: "Email",
-    value: "hello@mcodev.com",
-    href: "mailto:hello@mcodev.com",
+    value: "hello@mcodev.co.uk",
+    href: "mailto:hello@mcodev.co.uk",
   },
   {
     icon: FiLinkedin,
